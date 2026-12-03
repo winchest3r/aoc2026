@@ -1,5 +1,6 @@
 mod first;
 mod second;
+mod third;
 
 /// Basic trait for all solutions.
 pub trait Solution {
@@ -18,4 +19,5 @@ pub mod prelude {
     pub use crate::aoc2026::Solution;
     pub use crate::aoc2026::first::FirstSolution;
     pub use crate::aoc2026::second::SecondSolution;
+    pub use crate::aoc2026::third::ThirdSolution;
 }
