@@ -42,6 +42,7 @@ fn run(day: u8) -> (String, Duration) {
         2 => run_day::<SecondSolution>(day),
         3 => run_day::<ThirdSolution>(day),
         4 => run_day::<FourthSolution>(day),
+        5 => run_day::<FifthSolution>(day),
         other => {
             if (1u8..=12u8).contains(&other) {
                 (format!("unimpl"), Duration::ZERO)
