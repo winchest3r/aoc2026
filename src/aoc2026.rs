@@ -2,6 +2,7 @@ mod fifth;
 mod first;
 mod fourth;
 mod second;
+mod sixth;
 mod third;
 
 /// Basic trait for all solutions.
@@ -23,5 +24,6 @@ pub mod prelude {
     pub use crate::aoc2026::first::FirstSolution;
     pub use crate::aoc2026::fourth::FourthSolution;
     pub use crate::aoc2026::second::SecondSolution;
+    pub use crate::aoc2026::sixth::SixthSolution;
     pub use crate::aoc2026::third::ThirdSolution;
 }
