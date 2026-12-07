@@ -31,19 +31,20 @@ fn main() {
         return;
     }
 
-    let (output, _) = run(day);
+    let (output, _) = run(day, 100);
     println!("{output}");
 }
 
 /// Main run function. Returns output info and elapsed time.
-fn run(day: u8) -> (String, Duration) {
+fn run(day: u8, default_iterations: u32) -> (String, Duration) {
     match day {
-        1 => run_day::<FirstSolution>(day),
-        2 => run_day::<SecondSolution>(day),
-        3 => run_day::<ThirdSolution>(day),
-        4 => run_day::<FourthSolution>(day),
-        5 => run_day::<FifthSolution>(day),
-        6 => run_day::<SixthSolution>(day),
+        1 => run_day::<FirstSolution>(day, default_iterations),
+        2 => run_day::<SecondSolution>(day, default_iterations),
+        3 => run_day::<ThirdSolution>(day, default_iterations),
+        4 => run_day::<FourthSolution>(day, default_iterations),
+        5 => run_day::<FifthSolution>(day, default_iterations),
+        6 => run_day::<SixthSolution>(day, default_iterations),
+        7 => run_day::<SeventhSolution>(day, 1), // slow linear solver :(
         other => {
             if (1u8..=12u8).contains(&other) {
                 (format!("unimpl"), Duration::ZERO)
@@ -59,7 +60,7 @@ fn run_all() {
 
     let mut days = Vec::new();
     for day in 1..12 {
-        let (s, d) = run(day);
+        let (s, d) = run(day, 100);
         if s != "unimpl" {
             days.push(day);
         }
@@ -106,13 +107,13 @@ fn format_duration(d: Duration) -> String {
 }
 
 /// Run selected day. Returns output info and total elapsed time.
-fn run_day<T: Solution>(day: u8) -> (String, Duration) {
+fn run_day<T: Solution>(day: u8, iterations: u32) -> (String, Duration) {
     let fname = format!("data/day{day:02}.txt");
     let input = std::fs::read_to_string(fname).unwrap();
 
-    let (part1_res, part1_elapsed) = benchmark(|| T::part1(black_box(&input)), 100);
+    let (part1_res, part1_elapsed) = benchmark(|| T::part1(black_box(&input)), iterations);
 
-    let (part2_res, part2_elapsed) = benchmark(|| T::part2(black_box(&input)), 100);
+    let (part2_res, part2_elapsed) = benchmark(|| T::part2(black_box(&input)), iterations);
 
     let total_elapsed = part1_elapsed + part2_elapsed;
 

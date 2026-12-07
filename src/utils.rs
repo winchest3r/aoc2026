@@ -170,3 +170,12 @@ pub fn gcd(a: i64, b: i64) -> i64 {
 pub fn lcm(a: i64, b: i64) -> i64 {
     a / gcd(a, b) * b
 }
+
+/// Basic epsilon value.
+///
+/// Default f64::EPSILON is 10e-15 or something and can be
+/// too small for some tasks, i think.
+pub const EPSILON: f64 = 1e-9;
+
+/// Basic matrix type
+pub type Matrix = Vec<Vec<f64>>;

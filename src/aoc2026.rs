@@ -2,6 +2,7 @@ mod fifth;
 mod first;
 mod fourth;
 mod second;
+mod seventh;
 mod sixth;
 mod third;
 
@@ -24,6 +25,7 @@ pub mod prelude {
     pub use crate::aoc2026::first::FirstSolution;
     pub use crate::aoc2026::fourth::FourthSolution;
     pub use crate::aoc2026::second::SecondSolution;
+    pub use crate::aoc2026::seventh::SeventhSolution;
     pub use crate::aoc2026::sixth::SixthSolution;
     pub use crate::aoc2026::third::ThirdSolution;
 }
