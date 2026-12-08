@@ -1,3 +1,4 @@
+mod eighth;
 mod fifth;
 mod first;
 mod fourth;
@@ -21,6 +22,7 @@ pub trait Solution {
 
 pub mod prelude {
     pub use crate::aoc2026::Solution;
+    pub use crate::aoc2026::eighth::EighthSolution;
     pub use crate::aoc2026::fifth::FifthSolution;
     pub use crate::aoc2026::first::FirstSolution;
     pub use crate::aoc2026::fourth::FourthSolution;
