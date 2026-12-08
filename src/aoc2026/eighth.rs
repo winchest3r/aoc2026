@@ -5,13 +5,13 @@ pub struct EighthSolution;
 impl Solution for EighthSolution {
     fn part1(#[allow(unused)] input: &str) -> String {
         let (seed, start, length) = parse_input(input);
-        get_password(&seed, start, length)
+        get_password_opt(&seed, start, length)
     }
 
     fn part2(#[allow(unused)] input: &str) -> String {
         let (seed, mut start, length) = parse_input(input);
         start += 100000000000000;
-        get_password(&seed, start, length)
+        get_password_opt(&seed, start, length)
     }
 }
 
@@ -34,6 +34,55 @@ fn get_needed_step(seed_len: usize, start: usize, length: usize) -> usize {
     x.ceil() as usize
 }
 
+fn find_step(seed_len: usize, idx: usize, step: usize) -> usize {
+    // binary search of needed step (log(step))
+    let mut left = 1;
+    let mut right = step;
+
+    while left < right {
+        let mid = left + (right - left) / 2;
+        // len = seed.len() + SUM(step) should be enough for check
+        let len = seed_len + mid * (mid + 1) / 2;
+
+        // if len of current chunk more than idx -> move right constraint
+        if len > idx {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+
+    left
+}
+
+fn get_char_at_opt(seed: &[u8], mut idx: usize, max_step: usize) -> u8 {
+    // while index out out bound of seed length -> binary search
+    while idx >= seed.len() {
+        let step = find_step(seed.len(), idx, max_step);
+
+        // prev_len = seed.len() + SUM(N-1)
+        let prev_len = seed.len() + step * (step - 1) / 2;
+        let offset = idx - prev_len;
+
+        // next_idx = 2step - 2 - offset
+        idx = 2 * step - 2 - offset;
+    }
+
+    seed[idx]
+}
+
+fn get_password_opt(seed: &str, start: usize, length: usize) -> String {
+    // O(length*log(step)), probably worse (O(length*log^2(step)) or something)
+    // but faster than last approach significantly)
+
+    // maximum step still can be found with quadratic equation
+    let step = get_needed_step(seed.len(), start, length);
+    (start - 1..start - 1 + length)
+        .map(|idx| get_char_at_opt(seed.as_bytes(), idx, step) as char)
+        .collect()
+}
+
+#[allow(unused)]
 fn get_char_at(seed: &[u8], mut idx: usize, mut step: usize) -> u8 {
     // idx starts from (start-1) and ends at (start+length-1)-1
     // offest = idx - prev_chunk_len
@@ -48,13 +97,16 @@ fn get_char_at(seed: &[u8], mut idx: usize, mut step: usize) -> u8 {
     let mut len = seed.len() + step * (step + 1) / 2;
 
     while step > 0 {
+        // find prev chunk len as curr len - curr step
         let prev_len = len - step;
 
+        // in case of current idx more than chunk len - update it
         if idx >= prev_len {
             let offset = idx - prev_len;
             idx = 2 * step - 2 - offset;
         }
 
+        // next iteration
         len = prev_len;
         step -= 1;
     }
@@ -62,7 +114,9 @@ fn get_char_at(seed: &[u8], mut idx: usize, mut step: usize) -> u8 {
     seed[idx]
 }
 
+#[allow(unused)]
 fn get_password(seed: &str, start: usize, length: usize) -> String {
+    // O(step*length)
     let step = get_needed_step(seed.len(), start, length);
     ((start - 1)..(start + length - 1))
         .map(|idx| get_char_at(seed.as_bytes(), idx, step) as char)
