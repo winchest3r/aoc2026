@@ -18,7 +18,7 @@ fn main() {
 
     if args[1] == "--total" {
         println!("benchmarking all (10 secs at most)...");
-        run_all();
+        run_all(10);
         return;
     }
 
@@ -32,7 +32,7 @@ fn main() {
         return;
     }
 
-    let (output, _) = run(day, 10);
+    let (output, _) = run(day, 100);
     println!("{output}");
 }
 
@@ -47,6 +47,7 @@ fn run(day: u8, default_iterations: u32) -> (String, Duration) {
         6 => run_day::<SixthSolution>(day, default_iterations),
         7 => run_day::<SeventhSolution>(day, 1), // slow linear solver :(
         8 => run_day::<EighthSolution>(day, default_iterations),
+        9 => run_day::<NinthSolution>(day, default_iterations),
         other => {
             if (1u8..=12u8).contains(&other) {
                 (format!("unimpl"), Duration::ZERO)
@@ -57,12 +58,12 @@ fn run(day: u8, default_iterations: u32) -> (String, Duration) {
     }
 }
 
-fn run_all() {
+fn run_all(default_iterations: u32) {
     let mut total = Duration::ZERO;
 
     let mut days = Vec::new();
     for day in 1..12 {
-        let (s, d) = run(day, 10);
+        let (s, d) = run(day, default_iterations);
         if s != "unimpl" {
             days.push(day);
         }
