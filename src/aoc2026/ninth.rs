@@ -1,37 +1,33 @@
-use std::collections::HashMap;
-
-use crate::{aoc2026::Solution, utils::Point};
+use crate::aoc2026::Solution;
 
 /// Structure to represent state of cell.
-/// false is an occupied direction (there is corner or cell with some constraints).
-/// true is an empty direction.
+/// None is unknown
+/// Some(false) is must not connect
+/// Some(true) must connect
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Cell {
-    up: bool,
-    down: bool,
-    right: bool,
-    left: bool,
+    up: Option<bool>,
+    down: Option<bool>,
+    right: Option<bool>,
+    left: Option<bool>,
 }
 
 impl Cell {
-    /// Obstruction
-    pub const ALL: Cell = Cell::new(true, true, true, true);
-    /// Damaged (empty)
-    pub const NONE: Cell = Cell::new(false, false, false, false);
-    /// Vertical
-    pub const VERTICAL: Cell = Cell::new(false, false, true, true);
-    /// Horizontal
-    pub const HORIZONTAL: Cell = Cell::new(true, true, false, false);
-    /// Below right
-    pub const BELOW_RIGHT: Cell = Cell::new(false, true, true, false);
-    /// Below left
-    pub const BELOW_LEFT: Cell = Cell::new(false, true, false, true);
-    /// Above right
-    pub const ABOVE_RIGHT: Cell = Cell::new(true, false, true, false);
-    /// Above left
-    pub const ABOVE_LEFT: Cell = Cell::new(true, false, false, true);
+    pub const OBSTRUCTION: Cell = Cell::new(Some(false), Some(false), Some(false), Some(false));
+    pub const UNKNOWN: Cell = Cell::new(None, None, None, None);
+    pub const VERTICAL: Cell = Cell::new(Some(true), Some(true), Some(false), Some(false));
+    pub const HORIZONTAL: Cell = Cell::new(Some(false), Some(false), Some(true), Some(true));
+    pub const BELOW_RIGHT: Cell = Cell::new(Some(false), Some(true), Some(true), Some(false));
+    pub const BELOW_LEFT: Cell = Cell::new(Some(false), Some(true), Some(false), Some(true));
+    pub const ABOVE_RIGHT: Cell = Cell::new(Some(true), Some(false), Some(true), Some(false));
+    pub const ABOVE_LEFT: Cell = Cell::new(Some(true), Some(false), Some(false), Some(true));
 
-    pub const fn new(up: bool, down: bool, right: bool, left: bool) -> Self {
+    pub const fn new(
+        up: Option<bool>,
+        down: Option<bool>,
+        right: Option<bool>,
+        left: Option<bool>,
+    ) -> Self {
         Self {
             up,
             down,
@@ -39,13 +35,59 @@ impl Cell {
             left,
         }
     }
+
+    fn connections(self) -> usize {
+        [self.up, self.down, self.right, self.left]
+            .iter()
+            .filter(|&&v| v == Some(true))
+            .count()
+    }
+
+    fn is_obstruction(self) -> bool {
+        self == Self::OBSTRUCTION
+    }
+
+    fn solve(&mut self) -> bool {
+        let mut changed = false;
+
+        // trace must have 2 connections only
+        let connected = self.connections();
+        if connected == 2 {
+            changed |= set_cell_slot(&mut self.up, Some(false));
+            changed |= set_cell_slot(&mut self.down, Some(false));
+            changed |= set_cell_slot(&mut self.right, Some(false));
+            changed |= set_cell_slot(&mut self.left, Some(false));
+        }
+
+        // update all disconnected in case of trace
+        let disconnected = [self.up, self.down, self.right, self.left]
+            .iter()
+            .filter(|&&v| v == Some(false))
+            .count();
+        if disconnected == 2 {
+            if self.up.is_none() {
+                changed |= set_cell_slot(&mut self.up, Some(true));
+            }
+            if self.down.is_none() {
+                changed |= set_cell_slot(&mut self.down, Some(true));
+            }
+            if self.right.is_none() {
+                changed |= set_cell_slot(&mut self.right, Some(true));
+            }
+            if self.left.is_none() {
+                changed |= set_cell_slot(&mut self.left, Some(true));
+            }
+        }
+
+        changed
+    }
 }
 
 impl From<u8> for Cell {
     fn from(value: u8) -> Self {
         match value {
-            b'.' => Cell::ALL,
-            b'#' => Cell::NONE,
+            b'#' => Cell::OBSTRUCTION,
+            b'.' => Cell::UNKNOWN,
             b'|' => Cell::VERTICAL,
             b'-' => Cell::HORIZONTAL,
             b'F' => Cell::BELOW_RIGHT,
@@ -76,35 +118,82 @@ fn get_grid(input: &str) -> Vec<Vec<Cell>> {
         }
         result.push(row);
     }
-
-    for (y, row) in result.iter_mut().enumerate() {
-        for (x, c) in row.iter_mut().enumerate() {
-            // TODO: update constraits related to corners and neighbor cells
-        }
-    }
-
     result
 }
 
-fn deduce_partial_solution(grid: &mut Vec<Vec<Cell>>) {
-    loop {
-        // save changes distinctly and update all after parsing grid
-        let mut changed: Vec<(Point, Cell)> = Vec::new();
+fn set_cell_slot(slot: &mut Option<bool>, value: Option<bool>) -> bool {
+    if slot.is_none() && value.is_some() {
+        *slot = value;
+        true
+    } else {
+        false
+    }
+}
 
-        for (y, row) in grid.iter().enumerate() {
-            for (x, c) in row.iter().enumerate() {
-                // TODO: check constraints and add possible cell
-                // inside changed vector without changed it in place
+fn deduce_partial_solution(grid: &mut Vec<Vec<Cell>>) {
+    let height = grid.len();
+    let width = grid[0].len();
+
+    loop {
+        let mut changed = false;
+
+        // work with copy to avoid problems
+        let mut next = grid.to_vec();
+
+        for y in 0..height {
+            for x in 0..width {
+                let cell = grid[y][x];
+
+                if cell.is_obstruction() {
+                    continue;
+                }
+
+                let mut new_cell = cell;
+
+                // corners
+                if y == 0 {
+                    set_cell_slot(&mut new_cell.up, Some(false));
+                }
+                if y + 1 == height {
+                    set_cell_slot(&mut new_cell.down, Some(false));
+                }
+                if x == 0 {
+                    set_cell_slot(&mut new_cell.left, Some(false));
+                }
+                if x + 1 == width {
+                    set_cell_slot(&mut new_cell.right, Some(false));
+                }
+
+                // constraints
+                if y > 0 {
+                    let neighbor = grid[y - 1][x];
+                    set_cell_slot(&mut new_cell.up, neighbor.down);
+                }
+                if y + 1 < height {
+                    let nb = grid[y + 1][x];
+                    set_cell_slot(&mut new_cell.down, nb.up);
+                }
+                if x > 0 {
+                    let nb = grid[y][x - 1];
+                    set_cell_slot(&mut new_cell.left, nb.right);
+                }
+                if x + 1 < width {
+                    let nb = grid[y][x + 1];
+                    set_cell_slot(&mut new_cell.right, nb.left);
+                }
+
+                new_cell.solve();
+
+                if new_cell != cell {
+                    next[y][x] = new_cell;
+                    changed = true;
+                }
             }
         }
 
-        if changed.is_empty() {
+        *grid = next;
+        if !changed {
             break;
-        } else {
-            for (p, c) in changed {
-                // TODO: update cell in point
-                // and update neighbors (probably or add them also in changed vector)
-            }
         }
     }
 }
