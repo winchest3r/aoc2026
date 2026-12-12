@@ -48,6 +48,7 @@ fn run(day: u8, default_iterations: u32) -> (String, Duration) {
         7 => run_day::<SeventhSolution>(day, 1), // slow linear solver :(
         8 => run_day::<EighthSolution>(day, default_iterations),
         9 => run_day::<NinthSolution>(day, default_iterations),
+        10 => run_day::<TenthSolution>(day, default_iterations),
         other => {
             if (1u8..=12u8).contains(&other) {
                 (format!("unimpl"), Duration::ZERO)
