@@ -9,6 +9,7 @@ mod seventh;
 mod sixth;
 mod tenth;
 mod third;
+mod twelfth;
 
 /// Basic trait for all solutions.
 pub trait Solution {
@@ -36,4 +37,5 @@ pub mod prelude {
     pub use crate::aoc2026::sixth::SixthSolution;
     pub use crate::aoc2026::tenth::TenthSolution;
     pub use crate::aoc2026::third::ThirdSolution;
+    pub use crate::aoc2026::twelfth::TwelfthSolution;
 }
