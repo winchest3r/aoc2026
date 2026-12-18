@@ -48,7 +48,7 @@ fn run(day: u8, default_iterations: u32) -> (String, Duration) {
         7 => run_day::<SeventhSolution>(day, 1), // slow linear solver :(
         8 => run_day::<EighthSolution>(day, default_iterations),
         9 => run_day::<NinthSolution>(day, 1), // slow backtracking solver :(
-        10 => run_day::<TenthSolution>(day, default_iterations),
+        10 => run_day::<TenthSolution>(day, 1), // slow A* realization :(
         11 => run_day::<EleventhSolution>(day, default_iterations),
         12 => run_day::<TwelfthSolution>(day, default_iterations),
         other => {
