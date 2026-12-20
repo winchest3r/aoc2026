@@ -50,7 +50,7 @@ fn run(day: u8, default_iterations: u32) -> (String, Duration) {
         9 => run_day::<NinthSolution>(day, 1), // slow backtracking solver :(
         10 => run_day::<TenthSolution>(day, 1), // slow A* realization :(
         11 => run_day::<EleventhSolution>(day, default_iterations),
-        12 => run_day::<TwelfthSolution>(day, default_iterations),
+        12 => run_day::<TwelfthSolution>(day, 1), // slow traversal algorithm :(
         other => {
             if (1u8..=12u8).contains(&other) {
                 (format!("unimpl"), Duration::ZERO)
@@ -65,7 +65,7 @@ fn run_all(default_iterations: u32) {
     let mut total = Duration::ZERO;
 
     let mut days = Vec::new();
-    for day in 1..12 {
+    for day in 1..=12 {
         let (s, d) = run(day, default_iterations);
         if s != "unimpl" {
             days.push(day);
